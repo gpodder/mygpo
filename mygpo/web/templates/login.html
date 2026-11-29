@@ -32,13 +32,13 @@
      <input type="hidden" name="next" value="{{ next }}" />
 
      <div class="form-group">
-       <label class="control-label">Username</label>
+       <label class="control-label">{% trans "Username" %}</label>
       {{ form.username }}
       {{ form.username.errors }}
      </div>
 
      <div class="form-group">
-      <label class="control-label">Password</label>
+      <label class="control-label">{% trans "Password" %}</label>
       {{ form.password }}
       {{ form.password.errors }}
       <span class="help-block">

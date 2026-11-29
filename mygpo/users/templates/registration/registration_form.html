@@ -28,31 +28,31 @@
     {% endif %}
 
     <div class="control-group">
-     <label class="control-label">Username</label>
+     <label class="control-label">{% trans "Username" %}</label>
      <div class="controls">
       {{ form.username }}
       {% for err in form.username.errors %}
        <span class="help-block alert alert-error">{{ err }}</span>
       {% empty %}
-       <span class="help-block">Letters, digits, hyphens, underscores</span>
+       <span class="help-block">{% trans "Letters, digits, hyphens, underscores" %}</span>
       {% endfor %}
      </div>
     </div>
 
     <div class="control-group">
-     <label class="control-label">Email Address</label>
+     <label class="control-label">{% trans "Email" %}</label>
      <div class="controls">
       {{ form.email }}
       {% for err in form.email.errors %}
        <span class="help-block alert alert-error">{{ err }}</span>
       {% empty %}
-       <span class="help-block">We won't share it with anyone</span>
+       <span class="help-block">{% trans "We won't share it with anyone" %}</span>
       {% endfor %}
      </div>
     </div>
 
     <div class="control-group">
-     <label class="control-label">Password</label>
+     <label class="control-label">{% trans "Password" %}</label>
      <div class="controls">
       {{ form.password1 }}
       {% for err in form.password1.errors %}
@@ -62,7 +62,7 @@
     </div>
 
     <div class="control-group">
-     <label class="control-label">Password (confirm)</label>
+     <label class="control-label">{% trans "Password confirmation" %}</label>
      <div class="controls">
       {{ form.password2 }}
       {% for err in form.password2.errors %}
@@ -72,7 +72,7 @@
     </div>
 
     <div class="control-group">
-     <label class="control-label">Free service</label>
+     <label class="control-label">{% trans "Free service" %}</label>
      <div class="controls">
       <p>
       {{ form.ack_limited }}<span> {% trans "I understand gpodder.net is a free community service and that functionality might be reduced or stopped at any time" %}</span>
