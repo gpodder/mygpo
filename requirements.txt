@@ -2,8 +2,8 @@ Django==6.0.10
 Babel==2.18.0
 Pillow==13.0
 celery[redis]==5.7.0
-dj-database-url==1.0.0
-python-memcached==1.62
+dj-database-url==3.1.2
+pymemcache==4.0.0
 feedparser==6.0.14
 gunicorn==27.0.1
 html2text==2025.4.15
