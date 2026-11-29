@@ -1,8 +1,9 @@
-from django.urls import path
+from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 
 from .forms import (
     ClassedAuthenticationForm,
+    ClassedPasswordChangeForm,
     ClassedPasswordResetForm,
     ClassedSetPasswordForm,
 )
@@ -33,7 +34,11 @@ urlpatterns = [
     path("account/", settings.account, name="account"),
     path(
         "account/password",
-        auth_views.PasswordChangeView.as_view(),
+        auth_views.PasswordChangeView.as_view(
+            template_name="password_change.html",
+            form_class=ClassedPasswordChangeForm,
+            success_url=reverse_lazy("account"),
+        ),
         name="change-password",
     ),
     path("account/privacy", settings.privacy, name="privacy"),

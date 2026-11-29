@@ -1,5 +1,6 @@
 from django.contrib.auth.forms import (
     AuthenticationForm,
+    PasswordChangeForm,
     PasswordResetForm,
     SetPasswordForm,
 )
@@ -34,5 +35,12 @@ class ClassedPasswordResetForm(PasswordResetForm):
 class ClassedSetPasswordForm(SetPasswordForm):
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["new_password1"].widget.attrs["class"] = "form-control"
-        self.fields["new_password2"].widget.attrs["class"] = "form-control"
+        for f in ("new_password1", "new_password2"):
+            self.fields[f].widget.attrs["class"] = "form-control"
+
+
+class ClassedPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, request=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in ("old_password", "new_password1", "new_password2"):
+            self.fields[f].widget.attrs["class"] = "form-control"
