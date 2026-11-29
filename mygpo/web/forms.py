@@ -27,44 +27,8 @@ class UserAccountForm(forms.Form):
         widget=forms.PasswordInput(
             render_value=False, attrs={"class": "input input-sm form-control"}
         ),
-        required=False,
+        required=True,
     )
-
-    password1 = forms.CharField(
-        label=_("New password"),
-        widget=forms.PasswordInput(
-            render_value=False, attrs={"class": "input input-sm form-control"}
-        ),
-        required=False,
-    )
-
-    password2 = forms.CharField(
-        label=_("Confirm password"),
-        widget=forms.PasswordInput(
-            render_value=False, attrs={"class": "input input-sm form-control"}
-        ),
-        required=False,
-    )
-
-    def is_valid(self):
-        if not super(UserAccountForm, self).is_valid():
-            return False
-
-        pw1 = self.cleaned_data["password1"]
-        pw2 = self.cleaned_data["password2"]
-
-        if self.cleaned_data["password_current"] or pw1 or pw2:
-
-            if self.cleaned_data["password_current"] == "":
-                return False  # must give current password
-
-            if pw1 == "":
-                return False  # cant set empty password
-
-            if pw1 != pw2:
-                return False  # 5must confirm password
-
-        return True
 
 
 class ProfileForm(forms.Form):
@@ -174,9 +138,3 @@ class ResendActivationForm(forms.Form):
         label=_("or the email address used while registering"),
         required=False,
     )
-
-
-class RestorePasswordForm(forms.Form):
-    username = forms.CharField(max_length=100, label=_("Username"), required=False)
-
-    email = forms.CharField(max_length=100, label=_("E-Mail address"), required=False)

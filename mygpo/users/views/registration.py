@@ -13,6 +13,7 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic import TemplateView
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import SetPasswordMixin
 from django.contrib.sites.requests import RequestSite
 
 from mygpo.utils import random_token
@@ -50,16 +51,23 @@ class UsernameValidator(RegexValidator):
     flags = re.ASCII
 
 
-class RegistrationForm(forms.Form):
+class RegistrationForm(SetPasswordMixin, forms.Form):
     """Form that is used to register a new user"""
 
     username = forms.CharField(
         max_length=USERNAME_MAXLEN, validators=[UsernameValidator()]
     )
     email = forms.EmailField()
-    password1 = forms.CharField(widget=forms.PasswordInput())
-    password2 = forms.CharField(widget=forms.PasswordInput())
+    password1, password2 = SetPasswordMixin.create_password_fields()
     ack_limited = forms.BooleanField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs["autofocus"] = True
+        self.fields["username"].widget.attrs["class"] = "form-control"
+        self.fields["email"].widget.attrs["class"] = "form-control"
+        self.fields["password1"].widget.attrs["class"] = "form-control"
+        self.fields["password2"].widget.attrs["class"] = "form-control"
 
     def clean(self):
         cleaned_data = super(RegistrationForm, self).clean()
@@ -67,7 +75,11 @@ class RegistrationForm(forms.Form):
         password2 = cleaned_data.get("password2")
 
         if not password1 or password1 != password2:
-            raise forms.ValidationError("Passwords do not match")
+            error = ValidationError(
+                self.error_messages["password_mismatch"],
+                code="password_mismatch",
+            )
+            self.add_error("password2", error)
 
 
 class RegistrationView(FormView):
