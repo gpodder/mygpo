@@ -1,5 +1,6 @@
 import logging
 import re
+from urllib.parse import urlencode
 
 from django import forms
 from django.core.validators import RegexValidator
@@ -233,7 +234,7 @@ class ResendActivationView(FormView):
         if user.profile.archived_date is not None:
             messages.error(self.request, _("Your data has been archived."))
             user_archived_page = "{page}?user={username}".format(
-                page=reverse("user-archived"), username=user.username
+                page=reverse("user-archived"), username=urlencode(user.username)
             )
             return HttpResponseRedirect(user_archived_page)
 

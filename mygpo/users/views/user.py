@@ -1,5 +1,6 @@
 import logging
 import os
+from urllib.parse import urlencode
 
 from django.shortcuts import render
 from django.http import (
@@ -44,7 +45,7 @@ class LoginArchivedView(LoginView):
         if not user.is_active:
             if user.profile.archived_date is not None:
                 user_archived_page = "{page}?user={username}".format(
-                    page=reverse("user-archived"), username=user.username
+                    page=reverse("user-archived"), username=urlencode(user.username)
                 )
                 return HttpResponseRedirect(user_archived_page)
             else:
