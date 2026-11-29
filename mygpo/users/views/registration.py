@@ -236,8 +236,8 @@ class ResendActivationView(FormView):
                 self.request,
                 _("Your account already has been " "activated. Go ahead and log in."),
             )
-
-        send_activation_email(user, self.request)
+        else:
+            send_activation_email(user, self.request)
         return super(ResendActivationView, self).form_valid(form)
 
 
