@@ -4,5 +4,5 @@ pytest>=4.6
 pytest-django
 pytest-cov
 responses==0.26.3
-black==25.1.0
+black==26.10.1
 openapi-spec-validator

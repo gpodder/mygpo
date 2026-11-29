@@ -5,4 +5,4 @@ flake8
 #django-debug-toolbar==8.0.0
 django-extensions
 #jupyter
-black==25.1.0
+black==26.10.1
