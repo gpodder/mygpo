@@ -5,12 +5,13 @@ from django.contrib.auth.forms import (
     SetPasswordForm,
 )
 
+from mygpo.web.forms import ClassedFormMixin
 
-class ClassedAuthenticationForm(AuthenticationForm):
+
+class ClassedAuthenticationForm(ClassedFormMixin, AuthenticationForm):
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["username"].widget.attrs["class"] = "form-control"
-        self.fields["password"].widget.attrs["class"] = "form-control"
+        self.set_widget_class("username", "password")
 
     def confirm_login_allowed(self, user):
         """
@@ -26,21 +27,19 @@ class ClassedAuthenticationForm(AuthenticationForm):
         return None
 
 
-class ClassedPasswordResetForm(PasswordResetForm):
+class ClassedPasswordResetForm(ClassedFormMixin, PasswordResetForm):
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["email"].widget.attrs["class"] = "form-control"
+        self.set_widget_class("email")
 
 
-class ClassedSetPasswordForm(SetPasswordForm):
+class ClassedSetPasswordForm(ClassedFormMixin, SetPasswordForm):
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for f in ("new_password1", "new_password2"):
-            self.fields[f].widget.attrs["class"] = "form-control"
+        self.set_widget_class("new_password1", "new_password2")
 
 
-class ClassedPasswordChangeForm(PasswordChangeForm):
+class ClassedPasswordChangeForm(ClassedFormMixin, PasswordChangeForm):
     def __init__(self, request=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for f in ("old_password", "new_password1", "new_password2"):
-            self.fields[f].widget.attrs["class"] = "form-control"
+        self.set_widget_class("old_password", "new_password1", "new_password2")

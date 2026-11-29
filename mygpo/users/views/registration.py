@@ -18,6 +18,7 @@ from django.contrib.sites.requests import RequestSite
 
 from mygpo.utils import random_token
 from mygpo.users.models import UserProxy
+from mygpo.web.forms import ClassedFormMixin
 
 
 logger = logging.getLogger(__name__)
@@ -51,7 +52,7 @@ class UsernameValidator(RegexValidator):
     flags = re.ASCII
 
 
-class RegistrationForm(SetPasswordMixin, forms.Form):
+class RegistrationForm(SetPasswordMixin, ClassedFormMixin, forms.Form):
     """Form that is used to register a new user"""
 
     username = forms.CharField(
@@ -64,8 +65,7 @@ class RegistrationForm(SetPasswordMixin, forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].widget.attrs["autofocus"] = True
-        for f in ("username", "email", "password1", "password2"):
-            self.fields[f].widget.attrs["class"] = "form-control"
+        self.set_widget_class("username", "email", "password1", "password2")
 
     def clean(self):
         cleaned_data = super(RegistrationForm, self).clean()
@@ -183,7 +183,7 @@ class ActivationView(TemplateView):
         return HttpResponseRedirect(reverse("login"))
 
 
-class ResendActivationForm(forms.Form):
+class ResendActivationForm(ClassedFormMixin, forms.Form):
     """Form for resending the activation email"""
 
     username = forms.CharField(max_length=USERNAME_MAXLEN, required=False)
@@ -191,8 +191,7 @@ class ResendActivationForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for f in ("username", "email"):
-            self.fields[f].widget.attrs["class"] = "form-control"
+        self.set_widget_class("username", "email")
 
     def clean(self):
         cleaned_data = super(ResendActivationForm, self).clean()

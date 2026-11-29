@@ -11,9 +11,6 @@ logger = logging.getLogger(__name__)
 class UserAccountForm(forms.Form):
     """
     the form that is used in the account settings.
-
-    if one of the three password fields is set, a password change is assumed
-    and the current and new passwords are checked.
     """
 
     email = forms.EmailField(
@@ -128,13 +125,12 @@ class SyncForm(forms.Form):
         return target
 
 
-class ResendActivationForm(forms.Form):
-    username = forms.CharField(
-        max_length=100, label=_("Please enter your username"), required=False
-    )
+class ClassedFormMixin:
+    """
+    A form mixin to add the form-control class to form elements
+    for bootstrap
+    """
 
-    email = forms.CharField(
-        max_length=100,
-        label=_("or the email address used while registering"),
-        required=False,
-    )
+    def set_widget_class(self, *names):
+        for f in names:
+            self.fields[f].widget.attrs["class"] = "form-control"
