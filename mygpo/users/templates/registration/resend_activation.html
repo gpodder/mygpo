@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% load menu %}
+{% block mainmenu %}{{ "/register/"|main_menu }}{% endblock %}
+{% block sectionmenu %}{{ "/register/"|section_menu }}{% endblock %}
+
 {% block title %}{% trans "Resend activation e-mail" %}{% endblock %}
 
 
@@ -10,33 +14,31 @@
 
 
 {% block content %}
-   <form action="{% url "resend-activation" %}" method="POST">
+    <div class="alert">
+        <p>{% blocktrans %}Please enter either your username or (if you don't know that either) the e-mail address which you used to register your account. An e-mail will be sent to you.{% endblocktrans %}</p>
+    </div>
+
+    <form  role="form" class="col-lg-offset-3 col-lg-6" action="{% url "resend-activation" %}" method="POST">
        {% csrf_token %}
-       <table>
-           <tr>
-               <td colspan="2">
-                   {% blocktrans %}Please enter either your username or (if you don't know that either) the e-mail address which you used to register your account. An e-mail will be sent to you.{% endblocktrans %}
-               </td>
-           </tr>
-           <tr>
-               <th>
-                   {{ form.username.label_tag }}
-               </th>
-               <td>{{ form.username }}</td>
-           </tr>
-           <tr>
-               <th>
-                   {{ form.email.label_tag }}
-               </th>
-               <td>{{ form.email }}</td>
-           </tr>
-           <tr>
-               <td colspan="2">
-                   <button type="submit">
-                    {% trans "Send activation e-mail" %}
-                   </button>
-               </td>
-           </tr>
-       </table>
+
+     {% if form.errors %}
+       {{ form.non_field_errors }}
+     {% endif %}
+
+     <div class="form-group">
+       <label class="control-label">Username</label>
+      {{ form.username }}
+      {{ form.username.errors }}
+     </div>
+
+     <div class="form-group">
+      <label class="control-label">Email Address</label>
+      {{ form.email }}
+      {{ form.email.errors }}
+     </div>
+
+     <div class="form-group">
+       <button class="btn btn-primary" type="submit">{% trans "Send activation e-mail" %}</button>
+     </div>
    </form>
 {% endblock %}

@@ -64,10 +64,8 @@ class RegistrationForm(SetPasswordMixin, forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].widget.attrs["autofocus"] = True
-        self.fields["username"].widget.attrs["class"] = "form-control"
-        self.fields["email"].widget.attrs["class"] = "form-control"
-        self.fields["password1"].widget.attrs["class"] = "form-control"
-        self.fields["password2"].widget.attrs["class"] = "form-control"
+        for f in ("username", "email", "password1", "password2"):
+            self.fields[f].widget.attrs["class"] = "form-control"
 
     def clean(self):
         cleaned_data = super(RegistrationForm, self).clean()
@@ -190,6 +188,11 @@ class ResendActivationForm(forms.Form):
 
     username = forms.CharField(max_length=USERNAME_MAXLEN, required=False)
     email = forms.EmailField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for f in ("username", "email"):
+            self.fields[f].widget.attrs["class"] = "form-control"
 
     def clean(self):
         cleaned_data = super(ResendActivationForm, self).clean()
