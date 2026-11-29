@@ -69,11 +69,8 @@ def account(request):
                 )
             )
 
-        if form.cleaned_data["password_current"]:
-            if not request.user.check_password(form.cleaned_data["password_current"]):
-                raise ValueError("Current password is incorrect")
-
-            request.user.set_password(form.cleaned_data["password1"])
+        if not request.user.check_password(form.cleaned_data["password_current"]):
+            raise ValueError("Current password is incorrect")
 
         request.user.email = form.cleaned_data["email"]
 

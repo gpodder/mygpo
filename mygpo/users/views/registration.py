@@ -1,5 +1,6 @@
 import logging
 import re
+from urllib.parse import urlencode
 
 from django import forms
 from django.core.validators import RegexValidator
@@ -13,10 +14,13 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic import TemplateView
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import SetPasswordMixin
 from django.contrib.sites.requests import RequestSite
 
+from mygpo.settings import LOGIN_REDIRECT_URL
 from mygpo.utils import random_token
 from mygpo.users.models import UserProxy
+from mygpo.web.forms import ClassedFormMixin
 
 
 logger = logging.getLogger(__name__)
@@ -50,16 +54,20 @@ class UsernameValidator(RegexValidator):
     flags = re.ASCII
 
 
-class RegistrationForm(forms.Form):
+class RegistrationForm(SetPasswordMixin, ClassedFormMixin, forms.Form):
     """Form that is used to register a new user"""
 
     username = forms.CharField(
         max_length=USERNAME_MAXLEN, validators=[UsernameValidator()]
     )
     email = forms.EmailField()
-    password1 = forms.CharField(widget=forms.PasswordInput())
-    password2 = forms.CharField(widget=forms.PasswordInput())
+    password1, password2 = SetPasswordMixin.create_password_fields()
     ack_limited = forms.BooleanField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs["autofocus"] = True
+        self.set_widget_class("username", "email", "password1", "password2")
 
     def clean(self):
         cleaned_data = super(RegistrationForm, self).clean()
@@ -67,7 +75,11 @@ class RegistrationForm(forms.Form):
         password2 = cleaned_data.get("password2")
 
         if not password1 or password1 != password2:
-            raise forms.ValidationError("Passwords do not match")
+            error = ValidationError(
+                self.error_messages["password_mismatch"],
+                code="password_mismatch",
+            )
+            self.add_error("password2", error)
 
 
 class RegistrationView(FormView):
@@ -173,11 +185,15 @@ class ActivationView(TemplateView):
         return HttpResponseRedirect(reverse("login"))
 
 
-class ResendActivationForm(forms.Form):
+class ResendActivationForm(ClassedFormMixin, forms.Form):
     """Form for resending the activation email"""
 
     username = forms.CharField(max_length=USERNAME_MAXLEN, required=False)
     email = forms.EmailField(required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.set_widget_class("username", "email")
 
     def clean(self):
         cleaned_data = super(ResendActivationForm, self).clean()
@@ -197,6 +213,12 @@ class ResendActivationView(FormView):
     form_class = ResendActivationForm
     success_url = reverse_lazy("resent-activation")
 
+    def get(self, request, *args, **kwargs):
+        """Redirect to home if the user is already active"""
+        if request.user.is_active:
+            return HttpResponseRedirect(LOGIN_REDIRECT_URL)
+        return super().get(request, *args, **kwargs)
+
     def form_valid(self, form):
         """called when the form was POSTed and its contents were valid"""
 
@@ -212,7 +234,7 @@ class ResendActivationView(FormView):
         if user.profile.archived_date is not None:
             messages.error(self.request, _("Your data has been archived."))
             user_archived_page = "{page}?user={username}".format(
-                page=reverse("user-archived"), username=user.username
+                page=reverse("user-archived"), username=urlencode(user.username)
             )
             return HttpResponseRedirect(user_archived_page)
 
@@ -221,6 +243,7 @@ class ResendActivationView(FormView):
                 self.request,
                 _("Your account already has been " "activated. Go ahead and log in."),
             )
+            return HttpResponseRedirect(reverse("login"))
 
         send_activation_email(user, self.request)
         return super(ResendActivationView, self).form_valid(form)
