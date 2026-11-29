@@ -16,6 +16,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import SetPasswordMixin
 from django.contrib.sites.requests import RequestSite
 
+from mygpo.settings import LOGIN_REDIRECT_URL
 from mygpo.utils import random_token
 from mygpo.users.models import UserProxy
 from mygpo.web.forms import ClassedFormMixin
@@ -211,6 +212,12 @@ class ResendActivationView(FormView):
     form_class = ResendActivationForm
     success_url = reverse_lazy("resent-activation")
 
+    def get(self, request, *args, **kwargs):
+        """Redirect to home if the user is already active"""
+        if request.user.is_active:
+            return HttpResponseRedirect(LOGIN_REDIRECT_URL)
+        return super().get(request, *args, **kwargs)
+
     def form_valid(self, form):
         """called when the form was POSTed and its contents were valid"""
 
@@ -235,8 +242,9 @@ class ResendActivationView(FormView):
                 self.request,
                 _("Your account already has been " "activated. Go ahead and log in."),
             )
-        else:
-            send_activation_email(user, self.request)
+            return HttpResponseRedirect(reverse("login"))
+
+        send_activation_email(user, self.request)
         return super(ResendActivationView, self).form_valid(form)
 
 
