@@ -134,7 +134,7 @@
   <h3>{% trans "Activation Mail" %}</h3>
   <p>{% trans "After registration, you'll receive an activation mail to confirm the validity of your email address." %}</p>
   {% url "resend-activation" as resend-activation-url %}
-  <p>{% blocktrans %}If it doesn't arrive, you can <a href="{{ resend-activation-url }}">resend</a> it.{% endblocktrans %}
+  <p>{% blocktrans %}If it doesn't arrive, you can <a href="{{ resend-activation-url }}">resend</a> it.{% endblocktrans %}</p>
  </div>
 
 {% endblock %}
