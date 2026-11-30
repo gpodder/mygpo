@@ -1,2 +1,2 @@
 envdir
-gevent==25.5.1
+gevent==26.9.0
