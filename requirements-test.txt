@@ -1,6 +1,6 @@
 coverage==7.17.3
 django-coverage-plugin==3.2.2
-pytest>=4.6
+pytest>=9.2.0
 pytest-django
 pytest-cov
 responses==0.26.3
