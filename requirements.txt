@@ -11,7 +11,7 @@ markdown2==2.5.5
 oauth2client==4.1.3
 psycopg[binary,pool]
 python-dateutil==2.9.0.post0
-redis==8.1.0
+redis==8.2.0
 django-celery-beat==2.9.0
 django-celery-results==2.6.0
 requests==2.34.2
