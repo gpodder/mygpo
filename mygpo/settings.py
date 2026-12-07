@@ -214,6 +214,7 @@ MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 USER_CLASS = "mygpo.users.models.User"
 
 LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/"
 
 CSRF_FAILURE_VIEW = "mygpo.web.views.csrf_failure"
 

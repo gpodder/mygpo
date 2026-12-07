@@ -1,6 +1,12 @@
-from django.urls import path
-from django.contrib.auth.views import LogoutView
+from django.urls import path, reverse_lazy
+from django.contrib.auth import views as auth_views
 
+from .forms import (
+    ClassedAuthenticationForm,
+    ClassedPasswordChangeForm,
+    ClassedPasswordResetForm,
+    ClassedSetPasswordForm,
+)
 from .views import registration, settings, device, user
 from mygpo import converters
 
@@ -26,6 +32,15 @@ urlpatterns = [
         name="resent-activation",
     ),
     path("account/", settings.account, name="account"),
+    path(
+        "account/password",
+        auth_views.PasswordChangeView.as_view(
+            template_name="password_change.html",
+            form_class=ClassedPasswordChangeForm,
+            success_url=reverse_lazy("account"),
+        ),
+        name="change-password",
+    ),
     path("account/privacy", settings.privacy, name="privacy"),
     path("account/profile", settings.ProfileView.as_view(), name="profile"),
     path(
@@ -80,9 +95,45 @@ urlpatterns = [
         device.upload_opml,
         name="device-upload-opml",
     ),
-    path("register/restore_password", user.restore_password, name="restore-password"),
-    path("login/", user.LoginView.as_view(), name="login"),
-    path("logout/", LogoutView.as_view(next_page="home"), name="logout"),
+    path(
+        "register/restore_password",
+        auth_views.PasswordResetView.as_view(
+            template_name="restore_password.html", form_class=ClassedPasswordResetForm
+        ),
+        name="restore-password",
+    ),
+    path(
+        "register/restore_password/done",
+        auth_views.PasswordResetDoneView.as_view(
+            template_name="restore_password_sent.html"
+        ),
+        name="password_reset_done",
+    ),
+    path(
+        "register/restore_password/confirm/<uidb64>/<token>",
+        auth_views.PasswordResetConfirmView.as_view(
+            template_name="restore_password_confirm.html",
+            form_class=ClassedSetPasswordForm,
+        ),
+        name="password_reset_confirm",
+    ),
+    path(
+        "register/restore_password/complete",
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="restore_password_complete.html"
+        ),
+        name="password_reset_complete",
+    ),
+    path(
+        "login/",
+        user.LoginArchivedView.as_view(
+            template_name="login.html",
+            authentication_form=ClassedAuthenticationForm,
+            redirect_authenticated_user=True,
+        ),
+        name="login",
+    ),
+    path("logout/", auth_views.LogoutView.as_view(next_page="home"), name="logout"),
     path("archived/", user.ArchivedView.as_view(), name="user-archived"),
     path("archived/download", user.download_archive, name="user-download-archive"),
 ]
