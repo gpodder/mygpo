@@ -3,7 +3,7 @@ import logging
 import os
 import shutil
 import subprocess
-from datetime import datetime
+from datetime import UTC, datetime
 from time import perf_counter
 from uuid import UUID
 
@@ -60,7 +60,7 @@ class UserArchiver:
     def export(self):
 
         data = {
-            "date": datetime.now(),
+            "date": datetime.now(UTC),
             "version": "2025-04-18",
         }
         self.dump(data, "meta.json")
@@ -80,7 +80,7 @@ class UserArchiver:
 
     def mark_archived(self):
         self.user.is_active = False
-        self.user.profile.archived_date = datetime.now()
+        self.user.profile.archived_date = datetime.now(UTC)
         self.user.profile.archive_path = self.archive
         self.user.profile.save()
         self.user.save()

@@ -1,13 +1,7 @@
-import json
-import os
-import shutil
-import subprocess
-import sys
 
-from datetime import datetime
 
-from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand
 
 from mygpo.users.models import UserArchive
 from mygpo.utils import timed
@@ -37,5 +31,5 @@ class Command(BaseCommand):
                 )
                 a.save(force_insert=True)
                 print(
-                    f"Created {user.username} date {user.profile.archived_date} path {user.profile.archive_path}"
+                    f"Created {a.id} {user.username} date {user.profile.archived_date} path {user.profile.archive_path}"
                 )

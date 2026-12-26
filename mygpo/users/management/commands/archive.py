@@ -3,7 +3,7 @@ psql -h 172.17.0.2 -p 5014 -U postgres mygpo  -X -A -w -t -c "select username fr
 """
 
 import os
-from datetime import datetime
+from datetime import UTC, datetime
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -60,7 +60,7 @@ class Command(BaseCommand):
         else:
             archive_dest = os.path.join(
                 settings.ARCHIVE_ROOT,
-                f"{user.username}-{user.id}.tar.zst" % (user.username, user.id),
+                f"{user.username}-{user.id}.tar.zst",
             )
 
         if not os.path.exists(os.path.dirname(archive_dest)):
@@ -70,13 +70,15 @@ class Command(BaseCommand):
 
         if not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)
-        elif not os.path.exists(os.path.join(output_dir, "meta.json")):
+        elif os.listdir(output_dir) and not os.path.exists(
+            os.path.join(output_dir, "meta.json")
+        ):
             raise CommandError(
                 "output_dir exists and doesn't contain meta.json", returncode=1
             )
 
         print(f"archiving user {user.username} (id={user.id})")
-        archive = UserArchive(user=user, date=datetime.now())
+        archive = UserArchive(user=user, date=datetime.now(UTC))
         archive.save(force_insert=True)
 
         archiver = UserArchiver(
