@@ -112,16 +112,19 @@
   <ol>
   <li>You won't be able to use gpodder.net as a web-based podcatcher.</li>
   <li>Your account may be archived after 6 months of inactivity.</li>
-  <li>Historical data may be reduced to only the latest action per episode per device or to only a few months.</li>
-  <li>The web interface on the gpodder.net might be reduced in scope.</li>
+  <li>Historical data (older than 3 months) is compacted to only the latest action per episode per device.
+   Older data might be deleted if the database grows too much.</li>
+  <li>The web interface on the gpodder.net website might be reduced in scope.</li>
   </ol>
   <p><b>self-host your data</b> &mdash; if those limitations don't suit you, please consider <b>self-hosting mygpo</b>.
   Hopefully the <a href="https://github.com/gpodder/mygpo/blob/master/doc/dev/installation.rst">installation section</a> of the developer documentation
   will put you on the right track for a test deployment.</p>
   <p>There are open PRs for <a href="https://github.com/gpodder/mygpo/pull/32">Docker compose</a> and <a href="https://github.com/gpodder/mygpo/pull/809">Kubernetes</a>
   support that might be a better starting point to your self-hosting.</p>
-  <p>Also, there seems to be an app called <a href="https://apps.yunohost.org/app/gopodder">gpodder</a>
-  on YunoHost that might serve your self-hosting needs (totally untested and unreviewed by us).</p>
+  <p>There are also alternatives to mygpo:
+  an app called <a href="https://apps.yunohost.org/app/gopodder">goPodder</a>
+  as well as one called <a href="https://pinepods.online/">PinePods</a>
+  that might serve your self-hosting needs. This is not an endorsement: they are totally untested and unreviewed by us.</p>
   </div>
  {% endif %}
 
