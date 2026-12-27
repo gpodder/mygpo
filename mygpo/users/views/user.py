@@ -1,7 +1,7 @@
 import logging
 import os
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlencode
+from urllib.parse import quote
 
 from django.contrib import messages
 from django.contrib.auth import authenticate
@@ -46,7 +46,7 @@ class LoginArchivedView(LoginView):
         if not user.is_active:
             if user.profile.archived_date is not None:
                 user_archived_page = "{page}?user={username}".format(
-                    page=reverse("user-archived"), username=urlencode(user.username)
+                    page=reverse("user-archived"), username=quote(user.username)
                 )
                 return HttpResponseRedirect(user_archived_page)
             else:
