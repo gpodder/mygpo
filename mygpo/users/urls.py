@@ -1,5 +1,5 @@
-from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
 
 from .forms import (
     ClassedAuthenticationForm,
@@ -7,9 +7,7 @@ from .forms import (
     ClassedPasswordResetForm,
     ClassedSetPasswordForm,
 )
-from .views import registration, settings, device, user
-from mygpo import converters
-
+from .views import device, registration, settings, user
 
 urlpatterns = [
     path("register/", registration.RegistrationView.as_view(), name="register"),

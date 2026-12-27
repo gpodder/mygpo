@@ -1,46 +1,41 @@
-# -*- coding: utf-8 -*-
-
+import hashlib
 import json
+import logging
+import re
 import subprocess
 import sys
-import re
 import time
-import hashlib
+import urllib.error
 import urllib.parse
-import urllib.request, urllib.parse, urllib.error
-import urllib.request, urllib.error, urllib.parse
+import urllib.request
 import zlib
-
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import wraps
 from time import perf_counter
 
-from django.db import transaction, IntegrityError
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.urls import reverse
-
-import logging
 
 logger = logging.getLogger(__name__)
 
 
 def daterange(from_date, to_date=None, leap=timedelta(days=1)):
     """
-    >>> from_d = datetime(2010, 1, 1, tzinfo=timezone.utc)
-    >>> to_d = datetime(2010, 1, 5, tzinfo=timezone.utc)
+    >>> from_d = datetime(2010, 1, 1, tzinfo=UTC)
+    >>> to_d = datetime(2010, 1, 5, tzinfo=UTC)
     >>> list(daterange(from_d, to_d))
     [datetime.datetime(2010, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2010, 1, 2, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2010, 1, 3, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2010, 1, 4, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2010, 1, 5, 0, 0, tzinfo=datetime.timezone.utc)]
     """
 
     if to_date is None:
-        to_date = datetime.now(tz=timezone.utc)
+        to_date = datetime.now(tz=UTC)
         if not isinstance(from_date, datetime):
             to_date = to_date.date()
 
     while from_date <= to_date:
         yield from_date
         from_date = from_date + leap
-    return
 
 
 def format_time(value):
@@ -58,7 +53,7 @@ def format_time(value):
     '03:02:01'
     """
     try:
-        dt = datetime.fromtimestamp(value, timezone.utc)
+        dt = datetime.fromtimestamp(value, UTC)
     except (ValueError, TypeError):
         return ""
 
@@ -93,7 +88,7 @@ def parse_time(value):
         try:
             t = time.strptime(value, format)
             return t.tm_hour * 60 * 60 + t.tm_min * 60 + t.tm_sec
-        except ValueError as e:
+        except ValueError:
             continue
 
     return int(value)
@@ -112,9 +107,7 @@ def parse_bool(val):
     """
     if isinstance(val, bool):
         return val
-    if val.lower() == "true":
-        return True
-    return False
+    return val.lower() == "true"
 
 
 def progress(val, max_val, status_str="", max_width=50, stream=sys.stdout):
@@ -122,7 +115,7 @@ def progress(val, max_val, status_str="", max_width=50, stream=sys.stdout):
     factor = float(val) / max_val if max_val > 0 else 0
 
     # progress as percentage
-    percentage_str = "{val:.2%}".format(val=factor)
+    percentage_str = f"{factor:.2%}"
 
     # progress bar filled with #s
     factor = min(int(factor * max_width), max_width)
@@ -138,7 +131,7 @@ def progress(val, max_val, status_str="", max_width=50, stream=sys.stdout):
 
     print("\r", end=" ", file=stream)
     print(
-        "[ %s ] %s / %s | %s" % (progress_str, val, max_val, status_str),
+        f"[ {progress_str} ] {val} / {max_val} | {status_str}",
         end=" ",
         file=stream,
     )
@@ -193,7 +186,7 @@ def get_timestamp(datetime_obj):
     0
     """
     if datetime_obj.tzinfo is None:
-        datetime_obf = datetime_obj.replace(tzinfo=timezone.utc)
+        datetime_obj = datetime_obj.replace(tzinfo=UTC)
     return int(datetime_obj.timestamp())
 
 
@@ -288,7 +281,7 @@ def url_add_authentication(url, username, password):
 
     if password is not None:
         password = urllib.parse.quote(password, safe="@:")
-        auth_string = ":".join((username, password))
+        auth_string = f"{username}:{password}"
     else:
         auth_string = username
 
@@ -367,7 +360,7 @@ def username_password_from_url(url):
 
     (username, password) = (None, None)
 
-    (scheme, netloc, path, params, query, fragment) = urllib.parse.urlparse(url)
+    (_scheme, netloc, _path, _params, _query, _fragment) = urllib.parse.urlparse(url)
 
     if "@" in netloc:
         (authentication, netloc) = netloc.rsplit("@", 1)
@@ -438,7 +431,7 @@ def get_git_head():
 
     try:
         pr = subprocess.Popen(
-            "/usr/bin/git log -n 1 --oneline".split(),
+            ["/usr/bin/git", "log", "-n", "1", "--oneline"],
             cwd=settings.BASE_DIR,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -584,7 +577,7 @@ def normalize_feed_url(url):
 def edit_link(obj):
     """Return the link to the Django Admin Edit page"""
     return reverse(
-        "admin:%s_%s_change" % (obj._meta.app_label, obj._meta.model_name),
+        f"admin:{obj._meta.app_label}_{obj._meta.model_name}_change",
         args=(obj.pk,),
     )
 
@@ -691,7 +684,7 @@ def timed(f):
     def wrapper(*args, **kwds):
         before = perf_counter()
         ret = f(*args, **kwds)
-        print("D: run %s in %.1fs" % (f.__qualname__, (perf_counter() - before)))
+        print(f"D: run {f.__qualname__} in {perf_counter() - before:.1f}s")
         return ret
 
     return wrapper

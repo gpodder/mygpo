@@ -1,28 +1,23 @@
 import logging
 import os
-
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
-from django.shortcuts import render
-from django.http import (
-    FileResponse,
-    HttpResponseRedirect,
-    HttpResponseBadRequest,
-    HttpResponseNotFound,
-)
-from django.contrib.auth.views import LoginView
+from django.contrib import messages
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
-from django.db import IntegrityError
-from django.utils.translation import gettext as _
-from django.views.decorators.cache import never_cache
-from django.views import View
+from django.contrib.auth.views import LoginView
+from django.http import (
+    FileResponse,
+    HttpResponseBadRequest,
+    HttpResponseNotFound,
+    HttpResponseRedirect,
+)
+from django.shortcuts import render
 from django.urls import reverse
-
-import requests
-from oauth2client.client import FlowExchangeError
+from django.utils.translation import gettext as _
+from django.views import View
+from django.views.decorators.cache import never_cache
 
 from mygpo.settings import ARCHIVE_ROOT
 from mygpo.users.models import UserArchive
@@ -149,9 +144,9 @@ def create_archive(request):
     user = request.user
 
     existing_archives = user.userarchive_set.all()
-    if existing_archives and (datetime.now(tz=UTC) - existing_archives[0].date) < timedelta(
-        days=1
-    ):
+    if existing_archives and (
+        datetime.now(tz=UTC) - existing_archives[0].date
+    ) < timedelta(days=1):
         messages.error(
             request,
             _(
@@ -163,8 +158,7 @@ def create_archive(request):
 
     a = UserArchive(user=user, date=datetime.now(tz=UTC))
     a.save(force_insert=True)
-    logger.debug(
-        "Created archive for %s (%s) date %s", user.username, user.id, a.date)
+    logger.debug("Created archive for %s (%s) date %s", user.username, user.id, a.date)
 
     a.task_id = generate_archive.delay(a.id)
     a.save()

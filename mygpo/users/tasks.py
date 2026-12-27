@@ -1,6 +1,6 @@
-from datetime import datetime, timedelta, timezone
-from importlib import import_module
 import os
+from datetime import UTC, datetime, timedelta
+from importlib import import_module
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
@@ -9,8 +9,8 @@ from django.contrib.auth import get_user_model
 from django.db import transaction
 from django_db_geventpool.utils import close_connection
 
-from mygpo.users.models import UserArchive
 from mygpo.users.archiver import UserArchiver
+from mygpo.users.models import UserArchive
 
 from . import models
 
@@ -48,7 +48,7 @@ def remove_inactive_users():
 
     # time for which to keep unactivated and deleted users
     valid_days = settings.ACTIVATION_VALID_DAYS
-    remove_before = datetime.now(tz=timezone.utc) - timedelta(days=valid_days)
+    remove_before = datetime.now(tz=UTC) - timedelta(days=valid_days)
     logger.warning("Removing unactivated users before %s", remove_before)
 
     users = User.objects.filter(
