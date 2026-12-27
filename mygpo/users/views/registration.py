@@ -1,27 +1,26 @@
 import logging
 import re
-from urllib.parse import urlencode
+from urllib.parse import quote
 
 from django import forms
-from django.core.validators import RegexValidator
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
-from django.http import HttpResponseRedirect
-from django.views.generic.edit import FormView
-from django.utils.translation import gettext as _
-from django.template.loader import render_to_string
-from django.urls import reverse, reverse_lazy
-from django.views.generic import TemplateView
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import SetPasswordMixin
 from django.contrib.sites.requests import RequestSite
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.db import IntegrityError, transaction
+from django.http import HttpResponseRedirect
+from django.template.loader import render_to_string
+from django.urls import reverse, reverse_lazy
+from django.utils.translation import gettext as _
+from django.views.generic import TemplateView
+from django.views.generic.edit import FormView
 
 from mygpo.settings import LOGIN_REDIRECT_URL
-from mygpo.utils import random_token
 from mygpo.users.models import UserProxy
+from mygpo.utils import random_token
 from mygpo.web.forms import ClassedFormMixin
-
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +33,7 @@ class DuplicateUsername(ValidationError):
 
     def __init__(self, username):
         self.username = username
-        super().__init__("The username {0} is already in use.".format(username))
+        super().__init__(f"The username {username} is already in use.")
 
 
 class DuplicateEmail(ValidationError):
@@ -42,7 +41,7 @@ class DuplicateEmail(ValidationError):
 
     def __init__(self, email):
         self.email = email
-        super().__init__("The email address {0} is already in use.".format(email))
+        super().__init__(f"The email address {email} is already in use.")
 
 
 class UsernameValidator(RegexValidator):
@@ -70,7 +69,7 @@ class RegistrationForm(SetPasswordMixin, ClassedFormMixin, forms.Form):
         self.set_widget_class("username", "email", "password1", "password2")
 
     def clean(self):
-        cleaned_data = super(RegistrationForm, self).clean()
+        cleaned_data = super().clean()
         password1 = cleaned_data.get("password1")
         password2 = cleaned_data.get("password2")
 
@@ -104,7 +103,7 @@ class RegistrationView(FormView):
             return HttpResponseRedirect(reverse("register"))
 
         send_activation_email(user, self.request)
-        return super(RegistrationView, self).form_valid(form)
+        return super().form_valid(form)
 
     @transaction.atomic
     def create_user(self, form):
@@ -167,7 +166,7 @@ class ActivationView(TemplateView):
                 request,
                 _("The activation link is either not valid or has already expired."),
             )
-            return super(ActivationView, self).get(request, activation_key)
+            return super().get(request, activation_key)
         if user.profile.archived_date:
             logger.warning("Strange attempt to activate from archived user %s", user.id)
             messages.error(
@@ -176,7 +175,7 @@ class ActivationView(TemplateView):
                     "Your account has been archived. It can't be re-activated automatically. Please see https://github.com/gpodder/mygpo/issues/866"
                 ),
             )
-            return super(ActivationView, self).get(request, activation_key)
+            return super().get(request, activation_key)
 
         user.activate()
         messages.success(
@@ -196,7 +195,7 @@ class ResendActivationForm(ClassedFormMixin, forms.Form):
         self.set_widget_class("username", "email")
 
     def clean(self):
-        cleaned_data = super(ResendActivationForm, self).clean()
+        cleaned_data = super().clean()
         username = cleaned_data.get("username")
         email = cleaned_data.get("email")
 
@@ -234,7 +233,7 @@ class ResendActivationView(FormView):
         if user.profile.archived_date is not None:
             messages.error(self.request, _("Your data has been archived."))
             user_archived_page = "{page}?user={username}".format(
-                page=reverse("user-archived"), username=urlencode(user.username)
+                page=reverse("user-archived"), username=quote(user.username)
             )
             return HttpResponseRedirect(user_archived_page)
 
@@ -246,7 +245,7 @@ class ResendActivationView(FormView):
             return HttpResponseRedirect(reverse("login"))
 
         send_activation_email(user, self.request)
-        return super(ResendActivationView, self).form_valid(form)
+        return super().form_valid(form)
 
 
 class ResentActivationView(TemplateView):

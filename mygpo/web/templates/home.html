@@ -121,28 +121,28 @@
                         </ul>
 <hr>
 <div class="well">
-<h3>2025-06-23 <b>Announcement</b></h3>
-
-<p>Dear gpodder.net users,</p>
-
-<p>over the past months we have migrated gpodder.net to newer hardware, still sponsored by
-<a href="https://tornadovps.com">tornadovps.com</a>.</p>
-<p>With the move from hdd to ssd we have gained performance on database queries.</p>
-
-<p>This was made possible by drastically reducing the DB size by archiving inactive user
-data. Individual archives are available for download from their user profile. It will be kept for as long as it's reasonable,
-at least until 2026-06-30. There is currently no way to re-activate an archived account.</p>
-
-<p>Thank you for reading this, and for your continued use of the podcasting ecosystem!</p>
-
-<p>For the record, work on archival started in Autumn 2024, it was announced and open for comments in February and March,
-and DB migration was done by June 2025. Web app was migrated shortly thereafter.
+<h3>2026-12-27 <b>Announcement</b></h3>
+<p>A few things changed in gpodder.net this month:</>
+<ul>
+<li><p>We upgraded gpodder.net to Django 6.0. This migration from 3.5 was surprisingly
+painless. This is testimony to Django's great documentation and stability.</p></li>
+<li><p>Historical data older than 3 months have been reduced to only the latest action per episode per device.
+This reduced database disk usage by about 15%.
 </p>
+<p>A long-running bug preventing a deleted then re-downloaded episode play progress to be synced has been fixed.</p>
+</li>
 
+<li><p>You may now generate an archive of your user content by going to the new <i>Archives</i> tab of your <a href="{% url "account" %}">Profile</a>.
+This is limited to once per day and only the latest archive will be kept.</p>
+<p>This is intended to let you download your data before deleting your account, or
+as a backup, would gpodder.net to be shutdown.</p>
+<p>The <i>Archives</i> tab also has a direct link to your subscription list in OPML format.</p>
+</li>
+</ul>
 </div>
 
 <div class="well">
-<h3>2026-09-06 <b>Announcement</b></h3>
+<h3>2026-09-06</h3>
 
 <p>We can't keep operating gpodder.net as a free global service with the functionalities it has had in the past.
 This is due to storage and processing requirements for more than 100k users.
@@ -172,6 +172,26 @@ will put you on the right track for a test deployment.</p>
 support that might be a better starting point to your self-hosting.</p>
 <p>Also, there seems to be an app called <a href="https://apps.yunohost.org/app/gopodder">gpodder</a>
 on YunoHost that might serve your self-hosting needs (totally untested and unreviewed by us).</p>
+</div>
+<div class="well">
+<h3>2025-06-23</h3>
+
+<p>Dear gpodder.net users,</p>
+
+<p>over the past months we have migrated gpodder.net to newer hardware, still sponsored by
+<a href="https://tornadovps.com">tornadovps.com</a>.</p>
+<p>With the move from hdd to ssd we have gained performance on database queries.</p>
+
+<p>This was made possible by drastically reducing the DB size by archiving inactive user
+data. Individual archives are available for download from their user profile. It will be kept for as long as it's reasonable,
+at least until 2026-06-30. There is currently no way to re-activate an archived account.</p>
+
+<p>Thank you for reading this, and for your continued use of the podcasting ecosystem!</p>
+
+<p>For the record, work on archival started in Autumn 2024, it was announced and open for comments in February and March,
+and DB migration was done by June 2025. Web app was migrated shortly thereafter.
+</p>
+
 </div>
 
 

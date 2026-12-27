@@ -2,6 +2,7 @@
 media/*
 logs/*
 *.mo
+*~
 mygpo/settings_prod.py
 mygpo/MAINTENANCE_MODE
 

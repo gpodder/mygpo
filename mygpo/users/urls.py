@@ -1,5 +1,5 @@
-from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
+from django.urls import path, reverse_lazy
 
 from .forms import (
     ClassedAuthenticationForm,
@@ -7,9 +7,7 @@ from .forms import (
     ClassedPasswordResetForm,
     ClassedSetPasswordForm,
 )
-from .views import registration, settings, device, user
-from mygpo import converters
-
+from .views import device, registration, settings, user
 
 urlpatterns = [
     path("register/", registration.RegistrationView.as_view(), name="register"),
@@ -41,6 +39,15 @@ urlpatterns = [
         ),
         name="change-password",
     ),
+    path(
+        "account/archive/<int:archive_id>",
+        user.download_archive,
+        name="user-download-archive",
+    ),
+    path(
+        "account/archive", user.download_any_archive, name="user-download-any-archive"
+    ),
+    path("account/create_archive", user.create_archive, name="user-create-archive"),
     path("account/privacy", settings.privacy, name="privacy"),
     path("account/profile", settings.ProfileView.as_view(), name="profile"),
     path(
@@ -135,5 +142,5 @@ urlpatterns = [
     ),
     path("logout/", auth_views.LogoutView.as_view(next_page="home"), name="logout"),
     path("archived/", user.ArchivedView.as_view(), name="user-archived"),
-    path("archived/download", user.download_archive, name="user-download-archive"),
+    path("archived/reactivate", user.reactivate, name="user-reactivate"),
 ]

@@ -1,21 +1,20 @@
-import re
 import collections
-import dateutil.parser
-
-from django.core.validators import RegexValidator
-from django.db import transaction, models
-from django.db.models import Q
-from django.contrib.auth.models import User as DjangoUser
-from django.utils.translation import gettext_lazy as _
-from django.contrib.auth.validators import ASCIIUsernameValidator
-from django.conf import settings
-
-from mygpo.core.models import TwitterModel, UUIDModel, GenericManager, DeleteableModel
-from mygpo.usersettings.models import UserSettings
-from mygpo.podcasts.models import Podcast, Episode
-from mygpo.utils import random_token
-
 import logging
+import re
+
+import dateutil.parser
+from django.conf import settings
+from django.contrib.auth.models import User as DjangoUser
+from django.contrib.auth.validators import ASCIIUsernameValidator
+from django.core.validators import RegexValidator
+from django.db import models, transaction
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
+from mygpo.core.models import DeleteableModel, GenericManager, TwitterModel, UUIDModel
+from mygpo.podcasts.models import Episode, Podcast
+from mygpo.usersettings.models import UserSettings
+from mygpo.utils import random_token
 
 logger = logging.getLogger(__name__)
 
@@ -166,7 +165,7 @@ class UserProfile(TwitterModel):
         """returns a token"""
 
         if token_name not in TOKEN_NAMES:
-            raise TokenException("Invalid token name %s" % token_name)
+            raise TokenException(f"Invalid token name {token_name}")
 
         return getattr(self, token_name)
 
@@ -174,7 +173,7 @@ class UserProfile(TwitterModel):
         """resets a token"""
 
         if token_name not in TOKEN_NAMES:
-            raise TokenException("Invalid token name %s" % token_name)
+            raise TokenException(f"Invalid token name {token_name}")
 
         setattr(self, token_name, random_token())
 
@@ -330,7 +329,7 @@ class Client(UUIDModel, DeleteableModel):
             else:
                 # every unsynced device is a sync-target
                 for dev in group.devices:
-                    if not dev == self:
+                    if dev != self:
                         yield dev
 
     def get_subscribed_podcasts(self):
@@ -351,7 +350,7 @@ class Client(UUIDModel, DeleteableModel):
         return self.name or self.uid
 
     def __str__(self):
-        return "{name} ({uid})".format(name=self.name, uid=self.uid)
+        return f"{self.name} ({self.uid})"
 
 
 TOKEN_NAMES = (
@@ -366,7 +365,7 @@ class TokenException(Exception):
     pass
 
 
-class HistoryEntry(object):
+class HistoryEntry:
     """A class that can represent subscription and episode actions"""
 
     @classmethod
@@ -431,3 +430,25 @@ class HistoryEntry(object):
             entry.device = device
 
         return entries
+
+
+class UserArchive(models.Model):
+    """A user's data archive (can be multiple)"""
+
+    # the user to which the Archive belongs
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+
+    # The path to the archive
+    path = models.TextField(blank=True)
+
+    # The date of the archive
+    date = models.DateTimeField(null=True)
+
+    # The task generating the archive, if any
+    task_id = models.TextField(null=True)
+
+    class Meta:
+        ordering = ["-date"]  # noqa: RUF012
+        indexes = [  # noqa: RUF012
+            models.Index(fields=['user']),
+        ]
