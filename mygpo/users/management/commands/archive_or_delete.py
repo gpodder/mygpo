@@ -13,10 +13,10 @@ from . import archive
 
 class Command(BaseCommand):
     """
-    Reactivate any user that is
-     1. inactive and not archived
-     2. has no activation_key
-     3. has at least one client
+    Cleanup users with no archive, no activation_key:
+     1. delete any user that is inactive, has no client, no subscription, joined before 2026-01-01
+     1. archive and delete any user that has content but no history since 2026-01-01
+     2. don't touch users with history since 2026-01-01
     """
 
     def add_arguments(self, parser):
@@ -69,7 +69,9 @@ class Command(BaseCommand):
                 ]
             )
             if max_d < datetime(2026, 1, 1, tzinfo=UTC):
-                print(f"ARCHIVE {user.username} {max_d} {user.client_set.first().name}")
+                print(
+                    f"ARCHIVE {user.username} no activity since {max_d} {user.client_set.first().name}"
+                )
                 if not pretend:
                     with tempfile.TemporaryDirectory() as d, transaction.atomic():
                         a = archive.Command()
@@ -82,15 +84,5 @@ class Command(BaseCommand):
                         )
             else:
                 print(
-                    f"REACTIVATE {user.username} {max_d} {user.client_set.first().name}"
+                    f"UNTOUCHED {user.username} no activity since {max_d} {user.client_set.first().name}"
                 )
-                if not pretend:
-                    with transaction.atomic():
-                        user.is_active = False
-                        user.save()
-        # for user in User.objects.filter(Q(client__isnull=False) | Q(subscription__isnull=False), profile__archived_date__isnull=True, profile__activation_key__isnull=True).distinct():
-        #   max_history = user.historyentry_set.first().timestamp if user.historyentry_set.exists() else None
-        #   max_episode_history = user.episodehistoryentry_set.first().timestamp if user.episodehistoryentry_set.exists() else None
-        #   max_d = max([x for x in (max_history, max_episode_history, user.date_joined) if x is not None])
-        #   if max_d < datetime(2026, 1, 1, tzinfo=timezone.utc):
-        #       print(f"ARCHIVE {user.username} {max_d} {user.client_set.first().name}")
