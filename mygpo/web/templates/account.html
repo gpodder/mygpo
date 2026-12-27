@@ -155,8 +155,13 @@
 
     <p>The archive doesn't include podcast or episode cover art, as it would make it too
     large to manage.</p>
-  </div>
 
+    </div>
+
+    <div class="alert alert-info alert-block">
+    <p>If all you need is a list of your subscriptions in OPML format, you can get it via
+    <b><a href="{% url "api-all-subscriptions" user.username "opml" %}">this link</a></b> (you will need to enter your username and password)</p>
+    </div>
 
     {% if user.userarchive_set.exists %}
     <p>Here is a list of existing archives for your account.</p>
