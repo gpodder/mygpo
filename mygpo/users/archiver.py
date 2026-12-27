@@ -81,7 +81,7 @@ class UserArchiver:
     def mark_archived(self):
         self.user.is_active = False
         self.user.profile.archived_date = datetime.now(UTC)
-        self.user.profile.archive_path = self.archive
+        self.user.profile.archive_path = self.archive_dest
         self.user.profile.save()
         self.user.save()
 
